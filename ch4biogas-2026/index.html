@@ -3,38 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas &amp; Happy New Year from CH4biogas</title>
+  <title>CH4biogas — 2026 Animated Holiday Cards for Melissa</title>
   <meta property="og:title" content="Merry Christmas & Happy New Year from CH4biogas" />
-  <meta property="og:description" content="Warmest holiday wishes from all of us at CH4biogas to all of you and yours." />
+  <meta property="og:description" content="Preview and download your 3 custom animated CH4biogas holiday cards (MP4 with sound & email-ready looping GIFs)." />
   <style>
     :root {
       --bg: #0b1324;
       --card: #131f38;
+      --surface: #1b2a4a;
       --border: rgba(245, 206, 108, 0.28);
       --gold: #f5ce6c;
+      --emerald: #34d399;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
-      background: radial-gradient(circle at top, #17284a 0%, var(--bg) 65%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #17284a 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
+      padding: 2rem 1.25rem 3.5rem;
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--gold);
+      font-size: clamp(1.65rem, 3.5vw, 2.35rem);
+      margin-bottom: 0.55rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+    .cards {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem 1rem 2.5rem;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
     }
-    .wrap {
-      width: 100%;
-      max-width: 920px;
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48);
+    }
+    .card-head {
+      padding: 1.15rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(245, 206, 108, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 206, 108, 0.35);
     }
     .player-wrap {
       position: relative;
@@ -47,128 +107,245 @@
       display: block;
       object-fit: cover;
     }
-    .play-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(8, 15, 30, 0.32);
+    .card-body {
+      padding: 1.2rem 1.5rem 1.45rem;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: opacity 0.25s ease;
+      gap: 1rem;
     }
-    .play-overlay.hidden { opacity: 0; pointer-events: none; }
-    .play-btn {
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 600px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.68rem 1.15rem;
+      border-radius: 10px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-mp4 {
       background: linear-gradient(135deg, #f5ce6c, #d99b26);
       color: #1c1403;
-      border: none;
-      border-radius: 999px;
-      padding: 0.95rem 1.8rem;
-      font-size: 1.05rem;
-      font-weight: 700;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
     }
-    .content {
-      padding: 1.5rem 1.75rem 1.75rem;
-      text-align: center;
+    .btn-gif {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
     }
-    h1 {
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.65rem 1.75rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+    }
+    .info-box h2 {
       font-family: Georgia, "Times New Roman", serif;
       color: var(--gold);
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      font-weight: 700;
-      margin-bottom: 0.45rem;
+      font-size: 1.35rem;
+      margin-bottom: 0.85rem;
     }
-    p {
-      color: #cbd5e1;
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      margin-top: 0.9rem;
+    }
+    .info-item {
+      background: rgba(11, 19, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .info-item h3 {
       font-size: 0.98rem;
-      max-width: 640px;
-      margin: 0 auto 1.15rem;
-      line-height: 1.55;
+      color: #fff;
+      margin-bottom: 0.35rem;
     }
-    .switcher {
-      display: flex;
-      gap: 0.55rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 0.5rem;
-    }
-    .tab {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 0.45rem 0.95rem;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab.active {
-      background: var(--gold);
-      color: #1c1403;
-      border-color: var(--gold);
-    }
-    .foot {
-      margin-top: 1rem;
-      font-size: 0.8rem;
+    .info-item p {
+      font-size: 0.9rem;
       color: var(--muted);
+    }
+    .quick-dl {
+      margin-top: 1.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .quick-dl h3 {
+      font-size: 1rem;
+      color: #fff;
+      margin-bottom: 0.7rem;
+    }
+    .dl-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.75rem;
+    }
+    .dl-card {
+      background: rgba(11, 19, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .dl-card strong { font-size: 0.92rem; color: var(--gold); }
+    .dl-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .dl-links a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .dl-links a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--subtle);
+      font-size: 0.84rem;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="player-wrap">
-      <video id="vid" controls playsinline preload="metadata"></video>
-      <div class="play-overlay" id="overlay" onclick="startWithSound()">
-        <button class="play-btn" type="button">▶ Play Holiday Card with Sound</button>
-      </div>
-    </div>
-    <div class="content">
+  <div class="container">
+    <header>
+      <div class="eyebrow">CH4biogas · 2026 Holiday E-Card Collection</div>
       <h1>Merry Christmas &amp; Happy New Year from CH4biogas</h1>
-      <p>Wishing all of you and yours a joyful holiday season and a bright, prosperous New Year. Thank you for your partnership throughout the year!</p>
-      <div class="switcher">
-        <button class="tab" data-id="03" onclick="loadCard('03', true)">Moonlit Twilight (Pixar 3D)</button>
-        <button class="tab" data-id="02" onclick="loadCard('02', true)">Golden-Hour Emerald (Pixar 3D)</button>
-        <button class="tab" data-id="07" onclick="loadCard('07', true)">Classic Holiday Painting</button>
+      <p class="subtitle">All 3 custom animated holiday cards are ready below — each inspired by your purse characters, ending with the bursting ornament and a 6-second twinkling snowfall finale so everyone has plenty of time to read your greeting.</p>
+    </header>
+
+    <section class="cards">
+      <!-- Option 1: Video 03 -->
+      <article class="card" id="card-03">
+        <div class="card-head">
+          <div class="card-title">Option 1 · Moonlit Twilight, Cabin &amp; Fairy Lights (Pixar 3D)</div>
+          <span class="pill">★ Favorite Pick · 13.5s</span>
+        </div>
+        <div class="player-wrap">
+          <video controls playsinline preload="metadata" poster="vid_03_poster.jpg">
+            <source src="vid_03_pixar_moonlit_twilight_cabin.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Bright luminous moonlit snow (never dark), glowing cabin with chimney smoke, twinkling fairy-lit pines, and all 4 purse characters sledding &amp; skiing into the bursting ornament finale.</p>
+          <div class="btn-row">
+            <a class="btn btn-mp4" href="vid_03_pixar_moonlit_twilight_cabin.mp4" download="CH4biogas_Option1_Moonlit_Twilight_Video.mp4">⬇ Download Video (MP4 w/ Sound)</a>
+            <a class="btn btn-gif" href="vid_03_pixar_moonlit_twilight_cabin.gif" download="CH4biogas_Option1_Moonlit_Twilight_Email.gif">⬇ Download Email GIF</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option 2: Video 02 -->
+      <article class="card" id="card-02">
+        <div class="card-head">
+          <div class="card-title">Option 2 · Golden-Hour Emerald Ornament (Pixar 3D)</div>
+          <span class="pill">CH4 Green &amp; Gold · 13.5s</span>
+        </div>
+        <div class="player-wrap">
+          <video controls playsinline preload="metadata" poster="vid_02_poster.jpg">
+            <source src="vid_02_pixar_emerald_golden_hour.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Warm golden-hour alpine sunset with all 4 purse characters racing downhill toward a gleaming emerald-and-gold ornament bursting open into crisp 3D gold CH4biogas lettering.</p>
+          <div class="btn-row">
+            <a class="btn btn-mp4" href="vid_02_pixar_emerald_golden_hour.mp4" download="CH4biogas_Option2_Golden_Emerald_Video.mp4">⬇ Download Video (MP4 w/ Sound)</a>
+            <a class="btn btn-gif" href="vid_02_pixar_emerald_golden_hour.gif" download="CH4biogas_Option2_Golden_Emerald_Email.gif">⬇ Download Email GIF</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option 3: Video 07 -->
+      <article class="card" id="card-07">
+        <div class="card-head">
+          <div class="card-title">Option 3 · Classic Painted Holiday Card (Golden-Hour Storybook)</div>
+          <span class="pill">Timeless Painted Look · 13.5s</span>
+        </div>
+        <div class="player-wrap">
+          <video controls playsinline preload="metadata" poster="vid_07_poster.jpg">
+            <source src="vid_07_classic_golden_painted.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Classic Hallmark-style painted winter sunset animation with all 4 purse characters gliding down the snowy slope into a bursting emerald-and-gold ornament reveal.</p>
+          <div class="btn-row">
+            <a class="btn btn-mp4" href="vid_07_classic_golden_painted.mp4" download="CH4biogas_Option3_Classic_Painted_Video.mp4">⬇ Download Video (MP4 w/ Sound)</a>
+            <a class="btn btn-gif" href="vid_07_classic_golden_painted.gif" download="CH4biogas_Option3_Classic_Painted_Email.gif">⬇ Download Email GIF</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="info-box">
+      <h2>How Animated Holiday Cards Work Inside Email (GIF vs. Video with Sound)</h2>
+      <p style="color: var(--muted); font-size: 0.96rem;">
+        You asked about sending an animation that opens up immediately inside people's emails — here is the quick, easy breakdown of how email apps handle it so your card looks amazing for every customer and vendor:
+      </p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <h3>1. Why the Email GIF Has No Sound</h3>
+          <p>An <strong>animated GIF</strong> is the only format that starts moving automatically the second someone opens an email in Gmail, Outlook, Apple Mail, or on their phone. Because GIF is an image format (and email apps block auto-playing audio), <strong>animated GIFs cannot include sound</strong>.</p>
+        </div>
+        <div class="info-item">
+          <h3>2. How to Give People BOTH (Auto-Play + Sound!)</h3>
+          <p>Insert the <strong>Email GIF</strong> directly into the body of your email so it starts playing immediately when opened, and make the GIF a <strong>clickable link</strong> (plus a short line underneath like <em>“🔊 Click the card to watch with sound &amp; holiday music!”</em>) that opens the full video page with music and voice.</p>
+        </div>
+        <div class="info-item">
+          <h3>3. Ready to Send Your Favorite?</h3>
+          <p>Pick whichever of the 3 options above you love most (or download both the MP4 and GIF below). Once you pick your favorite, we can also make a clean single-card link with just that one video so your customers only see your final CH4biogas card!</p>
+        </div>
       </div>
-      <div class="foot">CH4biogas · 2026 Holiday E-Card</div>
-    </div>
+
+      <div class="quick-dl">
+        <h3>All Download Links (Videos with Sound &amp; Email-Ready GIFs)</h3>
+        <div class="dl-table">
+          <div class="dl-card">
+            <strong>Option 1 · Moonlit Twilight (Pixar 3D)</strong>
+            <div class="dl-links">
+              <a href="vid_03_pixar_moonlit_twilight_cabin.mp4" download="CH4biogas_Option1_Moonlit_Twilight_Video.mp4">⬇ MP4 Video w/ Sound (10.7 MB)</a>
+              <span>·</span>
+              <a href="vid_03_pixar_moonlit_twilight_cabin.gif" download="CH4biogas_Option1_Moonlit_Twilight_Email.gif">⬇ Email GIF (4.1 MB)</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <strong>Option 2 · Golden-Hour Emerald (Pixar 3D)</strong>
+            <div class="dl-links">
+              <a href="vid_02_pixar_emerald_golden_hour.mp4" download="CH4biogas_Option2_Golden_Emerald_Video.mp4">⬇ MP4 Video w/ Sound (10.7 MB)</a>
+              <span>·</span>
+              <a href="vid_02_pixar_emerald_golden_hour.gif" download="CH4biogas_Option2_Golden_Emerald_Email.gif">⬇ Email GIF (4.0 MB)</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <strong>Option 3 · Classic Painted Card</strong>
+            <div class="dl-links">
+              <a href="vid_07_classic_golden_painted.mp4" download="CH4biogas_Option3_Classic_Painted_Video.mp4">⬇ MP4 Video w/ Sound (10.1 MB)</a>
+              <span>·</span>
+              <a href="vid_07_classic_golden_painted.gif" download="CH4biogas_Option3_Classic_Painted_Email.gif">⬇ Email GIF (3.8 MB)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      CH4biogas · 2026 Holiday E-Card Showcase
+    </footer>
   </div>
-  <script>
-    const cards = {
-      "03": { mp4: "vid_03_pixar_moonlit_twilight_cabin.mp4", poster: "vid_03_poster.jpg" },
-      "02": { mp4: "vid_02_pixar_emerald_golden_hour.mp4", poster: "vid_02_poster.jpg" },
-      "07": { mp4: "vid_07_classic_golden_painted.mp4", poster: "vid_07_poster.jpg" }
-    };
-    const vid = document.getElementById("vid");
-    const overlay = document.getElementById("overlay");
-
-    function loadCard(id, autoplay) {
-      const c = cards[id] || cards["03"];
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.id === (cards[id] ? id : "03")));
-      vid.poster = c.poster;
-      vid.src = c.mp4;
-      vid.load();
-      if (autoplay) {
-        vid.muted = false;
-        vid.play().then(() => overlay.classList.add("hidden")).catch(() => overlay.classList.remove("hidden"));
-      } else {
-        overlay.classList.remove("hidden");
-      }
-    }
-
-    function startWithSound() {
-      vid.muted = false;
-      vid.play().then(() => overlay.classList.add("hidden")).catch(() => {});
-    }
-
-    vid.addEventListener("play", () => overlay.classList.add("hidden"));
-    vid.addEventListener("ended", () => overlay.classList.remove("hidden"));
-
-    const params = new URLSearchParams(location.search);
-    loadCard(params.get("v") || "03", false);
-  </script>
 </body>
 </html>
