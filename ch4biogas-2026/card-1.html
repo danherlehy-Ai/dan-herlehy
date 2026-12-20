@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas &amp; Happy New Year from CH4biogas</title>
+  <meta property="og:title" content="Merry Christmas &amp; Happy New Year from CH4biogas" />
+  <meta property="og:description" content="Warmest holiday wishes from all of us at CH4biogas to all of you and yours." />
+  <meta property="og:image" content="https://danherlehy-ai.github.io/dan-herlehy/ch4biogas-2026/vid_03_poster.jpg" />
+  <style>
+    :root { --bg:#0b1324; --card:#131f38; --border:rgba(245,206,108,0.30); --gold:#f5ce6c; --text:#f8fafc; --muted:#cbd5e1; --subtle:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Georgia,serif; background:radial-gradient(circle at top,#17284a 0%,var(--bg) 68%); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1.5rem 1rem 2.5rem; }
+    .wrap { width:100%; max-width:920px; background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; box-shadow:0 28px 70px rgba(0,0,0,0.58); }
+    .player-wrap { position:relative; background:#020617; aspect-ratio:16/9; }
+    video { width:100%; height:100%; display:block; object-fit:cover; }
+    .play-overlay { position:absolute; inset:0; background:rgba(8,15,30,0.30); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:opacity 0.25s ease; }
+    .play-overlay.hidden { opacity:0; pointer-events:none; }
+    .play-btn { background:linear-gradient(135deg,#f5ce6c,#d99b26); color:#1c1403; border:none; border-radius:999px; padding:1rem 2rem; font-size:1.08rem; font-weight:700; box-shadow:0 12px 32px rgba(0,0,0,0.52); cursor:pointer; }
+    .content { padding:1.6rem 1.75rem 1.85rem; text-align:center; }
+    h1 { font-family:Georgia,"Times New Roman",serif; color:var(--gold); font-size:clamp(1.35rem,3.2vw,1.95rem); font-weight:700; margin-bottom:0.5rem; }
+    p { color:var(--muted); font-size:0.98rem; max-width:620px; margin:0 auto 0.85rem; line-height:1.55; }
+    .foot { margin-top:0.9rem; font-size:0.82rem; color:var(--subtle); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="player-wrap">
+      <video id="vid" controls playsinline preload="auto" poster="vid_03_poster.jpg">
+        <source src="vid_03_pixar_moonlit_twilight_cabin.mp4" type="video/mp4" />
+      </video>
+      <div class="play-overlay" id="overlay" onclick="startWithSound()">
+        <button class="play-btn" type="button">&#9654; Play Holiday Card with Sound</button>
+      </div>
+    </div>
+    <div class="content">
+      <h1>Merry Christmas &amp; Happy New Year from CH4biogas</h1>
+      <p>Wishing all of you and yours a joyful holiday season and a bright, prosperous New Year. Thank you for your valued partnership throughout the year!</p>
+      <div class="foot">CH4biogas &middot; 2026 Holiday Greeting</div>
+    </div>
+  </div>
+  <script>
+    const vid = document.getElementById("vid");
+    const overlay = document.getElementById("overlay");
+    function startWithSound() {
+      vid.muted = false;
+      vid.play().then(() => overlay.classList.add("hidden")).catch(() => {});
+    }
+    vid.addEventListener("play", () => overlay.classList.add("hidden"));
+    vid.addEventListener("ended", () => overlay.classList.remove("hidden"));
+  </script>
+</body>
+</html>
