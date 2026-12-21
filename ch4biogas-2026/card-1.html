@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas &amp; Happy New Year from CH4biogas</title>
-  <meta property="og:title" content="Merry Christmas &amp; Happy New Year from CH4biogas" />
-  <meta property="og:description" content="Warmest holiday wishes from all of us at CH4biogas to all of you and yours." />
-  <meta property="og:image" content="https://danherlehy-ai.github.io/dan-herlehy/ch4biogas-2026/vid_03_poster.jpg" />
+  <title>Merry Christmas &amp; Happy New Year from CH4Biogas</title>
+  <meta property="og:title" content="Merry Christmas &amp; Happy New Year from CH4Biogas" />
+  <meta property="og:description" content="Warmest holiday wishes from all of us at CH4Biogas to all of you and yours." />
+  <meta property="og:image" content="https://danherlehy-ai.github.io/dan-herlehy/ch4biogas-2026/vid_03_poster.jpg?v=capB" />
   <style>
     :root { --bg:#0b1324; --card:#131f38; --border:rgba(245,206,108,0.30); --gold:#f5ce6c; --text:#f8fafc; --muted:#cbd5e1; --subtle:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -26,17 +26,17 @@
 <body>
   <div class="wrap">
     <div class="player-wrap">
-      <video id="vid" controls playsinline preload="auto" poster="vid_03_poster.jpg">
-        <source src="vid_03_pixar_moonlit_twilight_cabin.mp4" type="video/mp4" />
+      <video id="vid" controls playsinline preload="metadata" poster="vid_03_poster.jpg?v=capB">
+        <source src="vid_03_pixar_moonlit_twilight_cabin.mp4?v=capB" type="video/mp4" />
       </video>
       <div class="play-overlay" id="overlay" onclick="startWithSound()">
         <button class="play-btn" type="button">&#9654; Play Holiday Card with Sound</button>
       </div>
     </div>
     <div class="content">
-      <h1>Merry Christmas &amp; Happy New Year from CH4biogas</h1>
+      <h1>Merry Christmas &amp; Happy New Year from CH4Biogas</h1>
       <p>Wishing all of you and yours a joyful holiday season and a bright, prosperous New Year. Thank you for your valued partnership throughout the year!</p>
-      <div class="foot">CH4biogas &middot; 2026 Holiday Greeting</div>
+      <div class="foot">CH4Biogas &middot; 2026 Holiday Greeting</div>
     </div>
   </div>
   <script>
@@ -47,7 +47,6 @@
       vid.play().then(() => overlay.classList.add("hidden")).catch(() => {});
     }
     vid.addEventListener("play", () => overlay.classList.add("hidden"));
-    vid.addEventListener("ended", () => overlay.classList.remove("hidden"));
   </script>
 </body>
 </html>
