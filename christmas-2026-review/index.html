@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas 2026 — Watch &amp; Pick Your Favorites</title>
+<style>
+  :root {
+    --bg: #110d0a;
+    --card: #1c1510;
+    --border: #3d2c1e;
+    --gold: #f1d195;
+    --green: #2d6a4f;
+    --text: #f5efe6;
+    --muted: #b8a896;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px 12px 110px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #251a12 0%, var(--bg) 65%);
+    color: var(--text); line-height: 1.4;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 { font-family: Georgia, serif; color: var(--gold); font-size: 1.45rem; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .sticky-bar {
+    position: sticky; top: 8px; z-index: 25;
+    background: rgba(28,21,16,0.96); backdrop-filter: blur(8px);
+    border: 1px solid var(--gold); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .pill { background: var(--green); color: #fff; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
+  .quick-btns button {
+    background: #2b2017; color: var(--gold); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; margin-left: 6px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; margin-bottom: 16px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .card.picked { border-color: var(--gold); background: #261c13; }
+  .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
+  .card-top input { width: 24px; height: 24px; accent-color: #d4a359; flex-shrink: 0; }
+  .ctitle { font-weight: 700; color: var(--gold); font-size: 1rem; }
+  .spoken { font-size: 0.92rem; color: var(--text); margin: 0 0 8px; }
+  video { width: 100%; border-radius: 10px; background: #000; display: block; }
+  .note-in {
+    width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #120d0a; color: var(--text); font-size: 0.85rem;
+  }
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(17,13,10,0.97); border-top: 1px solid var(--border);
+    padding: 10px 12px; display: flex; justify-content: center; gap: 10px;
+  }
+  .btn-primary, .btn-sec {
+    flex: 1; max-width: 370px; border: none; border-radius: 10px;
+    padding: 13px 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #d4a359, #9c6f2c); color: #110d0a; }
+  .btn-sec { background: #2b2017; color: var(--gold); border: 1px solid var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Most Interesting Man at Christmas — 22-Clip Screening Room</h1>
+    <p class="sub">Watch each clip individually, check your favorite 10–15, and hit Submit! (Full 1080p Upscaled masters + continuous holiday jazz music will be stitched for your final cut.)</p>
+  </header>
+
+  <div class="sticky-bar">
+    <span class="pill" id="countPill">2 clips selected</span>
+    <div class="quick-btns">
+      <button onclick="selectAll(true)">Select All 22</button>
+      <button onclick="selectAll(false)">Clear Jokes</button>
+    </div>
+  </div>
+
+  <div id="grid"></div>
+</div>
+
+<div class="bottom-bar">
+  <button class="btn-primary" id="submitBtn">Submit Picks (GitHub)</button>
+  <button class="btn-sec" id="copyBtn">Copy Picks for Chat</button>
+</div>
+
+<script>
+const CLIPS = [
+  {
+    "id": "clip_00",
+    "num": 0,
+    "title": "INTRO (Dan's Locked Custom Intro \u2014 15s Flow Shot)",
+    "spoken": "Merry Christmas, everybody. Whether you are an October shopper or are wrapping in aluminum foil, I brought the ugly sweaters, and Leo brought the hats! We have some holiday wisdom for you.",
+    "defaultChecked": true
+  },
+  {
+    "id": "clip_01",
+    "num": 1,
+    "title": "The Ugly Sweater",
+    "spoken": "I don't wear ugly Christmas sweaters. I wear seasonal couture that happens to require its own circuit breaker.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_02",
+    "num": 2,
+    "title": "Tangled Christmas Lights",
+    "spoken": "My Christmas lights aren't tangled. They're a modern art installation, and I'm waiting for the museum to call.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_03",
+    "num": 3,
+    "title": "Gift Wrapping",
+    "spoken": "I wrapped this myself. If it looks like a baked potato, that's called rustic minimalism.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_04",
+    "num": 4,
+    "title": "The Fruitcake",
+    "spoken": "They say nobody eats fruitcake. That's because it's structural. I've used this one as a doorstop since ninety-eight.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_05",
+    "num": 5,
+    "title": "The Runway Light Switch",
+    "spoken": "I don't decorate for the neighbors. I decorate so commercial airliners know where to turn left.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_06",
+    "num": 6,
+    "title": "Some Assembly Required",
+    "spoken": "I never read the toy instructions. These seven leftover screws are what engineers call weight reduction.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_07",
+    "num": 7,
+    "title": "Gingerbread Architecture",
+    "spoken": "My gingerbread house didn't collapse. It's an open-concept ranch, and it already has three cash offers.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_08",
+    "num": 8,
+    "title": "Christmas Eve Shopping",
+    "spoken": "I don't put off Christmas shopping. I prefer the playoff pressure of Christmas Eve at five-fifty.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_09",
+    "num": 9,
+    "title": "Re-Gifting",
+    "spoken": "I don't re-gift. I curate pre-loved presents and give them a second chance at happiness.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_10",
+    "num": 10,
+    "title": "Cookies for Santa",
+    "spoken": "We leave cookies out for Santa. I test them every twenty minutes for quality control. It's a heavy responsibility.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_11",
+    "num": 11,
+    "title": "Batteries Not Included",
+    "spoken": "The box said batteries not included. Amateur hour. I travel with a tactical reserve.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_12",
+    "num": 12,
+    "title": "Real vs. Fake Tree",
+    "spoken": "People ask if my tree is real. Naturally. I enjoy vacuuming fresh pine needles until the Fourth of July.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_13",
+    "num": 13,
+    "title": "Early Christmas Music",
+    "spoken": "I don't complain when Christmas music starts in October. I simply leave my lights up until Labor Day. Balance.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_14",
+    "num": 14,
+    "title": "The Eggnog",
+    "spoken": "I don't always drink eggnog. But when I do, a spoon stands upright in it without assistance.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_15",
+    "num": 15,
+    "title": "The Stocking Coal",
+    "spoken": "Santa left me coal once. I thanked him for the grill starter and asked for a full bag next year.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_16",
+    "num": 16,
+    "title": "Mistletoe",
+    "spoken": "I don't stand under the mistletoe. It relocates itself above wherever I happen to be standing.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_17",
+    "num": 17,
+    "title": "The Shelf Elf",
+    "spoken": "That little shelf elf doesn't report on me. We have a mutual non-disclosure agreement.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_18",
+    "num": 18,
+    "title": "The Guest Room",
+    "spoken": "My house is always open for the holidays. The Wi-Fi password, however, expires promptly on December twenty-sixth.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_19",
+    "num": 19,
+    "title": "The Naughty List",
+    "spoken": "I checked Santa's naughty list. My name wasn't on it. Apparently, I have my own binder.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_20",
+    "num": 20,
+    "title": "Christmas Morning Cleanup (Thanksgiving Dishes Callback)",
+    "spoken": "When wrapping paper cleanup starts, I once again become the most difficult man in the world to find.",
+    "defaultChecked": false
+  },
+  {
+    "id": "clip_21",
+    "num": 21,
+    "title": "CLOSER / TOAST (Dan's Locked Custom Closer \u2014 10s Flow Shot)",
+    "spoken": "Merry Christmas, everybody. From our family to yours, and a very unimpressed cat. Stay merry, my friends!",
+    "defaultChecked": true
+  }
+];
+
+const grid = document.getElementById("grid");
+CLIPS.forEach(c => {
+  const card = document.createElement("div");
+  card.className = "card" + (c.defaultChecked ? " picked" : "");
+  const badge = c.num === 0 ? "INTRO" : (c.num === 21 ? "CLOSER" : "#" + String(c.num).padStart(2,"0"));
+  card.innerHTML = `
+    <label class="card-top">
+      <input type="checkbox" data-id="${c.id}" data-num="${c.num}" data-title="${c.title}" ${c.defaultChecked ? "checked" : ""}>
+      <span class="ctitle">${badge} — ${c.title}</span>
+    </label>
+    <p class="spoken">"${c.spoken}"</p>
+    <video controls playsinline preload="metadata" poster="posters/${c.id}.jpg" src="videos/${c.id}.mp4"></video>
+    <input class="note-in" data-note="${c.id}" placeholder="Optional note (e.g., trim start, put 1st, retry)...">
+  `;
+  const cb = card.querySelector("input[type=checkbox]");
+  cb.addEventListener("change", () => {
+    card.classList.toggle("picked", cb.checked);
+    updateCount();
+  });
+  // Pause other videos when one plays
+  const vid = card.querySelector("video");
+  vid.addEventListener("play", () => {
+    document.querySelectorAll("video").forEach(v => { if (v !== vid) v.pause(); });
+  });
+  grid.appendChild(card);
+});
+
+function updateCount() {
+  const n = document.querySelectorAll('input[type=checkbox]:checked').length;
+  document.getElementById("countPill").textContent = `${n} clip${n===1?"":"s"} selected`;
+}
+function selectAll(flag) {
+  document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    const num = Number(cb.dataset.num);
+    cb.checked = flag ? true : (num === 0 || num === 21);
+    cb.closest(".card").classList.toggle("picked", cb.checked);
+  });
+  updateCount();
+}
+function buildSummary() {
+  const picked = [...document.querySelectorAll('input[type=checkbox]:checked')];
+  const lines = [`Christmas 2026 Final Cut Picks (${picked.length} clips):`];
+  picked.forEach(cb => {
+    const note = document.querySelector(`input[data-note="${cb.dataset.id}"]`).value.trim();
+    lines.push(`- ${cb.dataset.id} (${cb.dataset.title})${note ? " — NOTE: " + note : ""}`);
+  });
+  return lines.join("\n");
+}
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const body = buildSummary();
+  const title = "Christmas 2026 Final Video Picks";
+  const url = `https://github.com/danherlehy-Ai/dan-herlehy/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(url, "_blank");
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const text = buildSummary();
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "Copied! Paste in Chat";
+    setTimeout(() => btn.textContent = "Copy Picks for Chat", 2200);
+  } catch {
+    alert(text);
+  }
+});
+updateCount();
+</script>
+</body>
+</html>
