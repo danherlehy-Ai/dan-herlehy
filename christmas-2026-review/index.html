@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Christmas 2026 — Watch &amp; Pick Your Favorites</title>
+<title>Christmas 2026 â€” Watch &amp; Pick Your Favorites</title>
 <style>
   :root {
     --bg: #110d0a;
@@ -68,8 +68,8 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Most Interesting Man at Christmas — 22-Clip Screening Room</h1>
-    <p class="sub">Watch each clip individually, check your favorite 10–15, and hit Submit! (Full 1080p Upscaled masters + continuous holiday jazz music will be stitched for your final cut.)</p>
+    <h1>Most Interesting Man at Christmas â€” 22-Clip Screening Room</h1>
+    <p class="sub">Watch each clip individually, check your favorite 10â€“15, and hit Submit! (Full 1080p Upscaled masters + continuous holiday jazz music will be stitched for your final cut.)</p>
   </header>
 
   <div class="sticky-bar">
@@ -254,10 +254,10 @@ CLIPS.forEach(c => {
   card.innerHTML = `
     <label class="card-top">
       <input type="checkbox" data-id="${c.id}" data-num="${c.num}" data-title="${c.title}" ${c.defaultChecked ? "checked" : ""}>
-      <span class="ctitle">${badge} — ${c.title}</span>
+      <span class="ctitle">${badge} â€” ${c.title}</span>
     </label>
     <p class="spoken">"${c.spoken}"</p>
-    <video controls playsinline preload="metadata" poster="posters/${c.id}.jpg" src="videos/${c.id}.mp4"></video>
+    <video controls playsinline preload="metadata" poster="posters/${c.id}.jpg?v=2" src="videos/${c.id}.mp4?v=2"></video>
     <input class="note-in" data-note="${c.id}" placeholder="Optional note (e.g., trim start, put 1st, retry)...">
   `;
   const cb = card.querySelector("input[type=checkbox]");
@@ -290,7 +290,7 @@ function buildSummary() {
   const lines = [`Christmas 2026 Final Cut Picks (${picked.length} clips):`];
   picked.forEach(cb => {
     const note = document.querySelector(`input[data-note="${cb.dataset.id}"]`).value.trim();
-    lines.push(`- ${cb.dataset.id} (${cb.dataset.title})${note ? " — NOTE: " + note : ""}`);
+    lines.push(`- ${cb.dataset.id} (${cb.dataset.title})${note ? " â€” NOTE: " + note : ""}`);
   });
   return lines.join("\n");
 }
@@ -317,3 +317,4 @@ updateCount();
 </script>
 </body>
 </html>
+
