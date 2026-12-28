@@ -13,7 +13,7 @@
 <p id="hint"></p>
 <label for="speed">Reading speed <output id="rate"></output></label>
 <input type="range" id="speed" min="0.7" max="1.5" step="0.05" value="1">
-<p id="feedback" role="status"></p>
+<button hidden id="batch" style="width:100%">Prepare chapter</button><p id="feedback" role="status"></p>
 <nav><button id="preview">▶ Preview</button><button id="done">Done</button></nav>
 </dialog>
 <style>
@@ -34,7 +34,7 @@ function size(){
 }
 function show(n,auto=false,refresh=false){
  if(!book)return
- if(!auto&&!refresh){stop();queued=null;spent=0}
+ if(!auto&&!refresh){stop();spent=0}
  let old=p;p=Math.max(0,Math.min(last,n));if(!refresh)part=offset=0
  pg.value=p===0?'Front':p===last?'Back':p;bar.value=p
  $('prev').disabled=!p;$('next').disabled=p===last
@@ -50,15 +50,16 @@ function show(n,auto=false,refresh=false){
 }
 const panel=$('voices'),pick=$('speaker'),speed=$('speed'),feedback=$('feedback'),preview=$('preview')
 const packs={af:'Heart Alloy Aoede Bella Jessica Kore Nicole Nova River Sarah Sky',am:'Adam Echo Eric Fenrir Liam Michael Onyx Puck Santa',bf:'Alice Emma Isabella Lily',bm:'Daniel Fable George Lewis'}
-let chosen='',device=new Map(),model,ctx,node=null,checking=false,queued=null,spent=0,began=0
+let chosen='',device=new Map(),model,ctx,node=null,checking=false,spent=0,began=0
 try{chosen=localStorage.getItem('heart.narrator')||'';speed.value=localStorage.getItem('heart.speed')||1}catch{}
 function neural(){return chosen.startsWith('ai:')}
 function detail(){
+ $('batch').hidden=!neural();prepLabel()
  $('rate').textContent=Number(speed.value)+'×'
- $('hint').textContent=neural()?'Kokoro runs on this device. First use downloads about 120 MB over the internet. Wi-Fi recommended. Slower devices may pause between phrases.':'Your browser supplies these voices. Some require internet access. The book stays in English.'
+ $('hint').textContent=neural()?'Kokoro downloads about 120 MB on first use. Prepare ahead for smoother playback at this voice and speed. Up to 160 MB of audio stays in this browser. For immediate playback, choose a browser voice.':'Your browser supplies these voices. Some require internet access. The book stays in English.'
 }
 function populate(){
- device.clear();pick.replaceChildren(new Option('Automatic · English',''))
+ device.clear();pick.replaceChildren(new Option('Automatic · English · Fast start',''))
  const group=name=>{let g=document.createElement('optgroup');g.label=name;pick.append(g);return g}
  for(let [key,list] of Object.entries(packs)){
   let g=group('Kokoro · '+(key[0]==='a'?'American':'British')+' · '+(key[1]==='f'?'Female':'Male'))
@@ -79,15 +80,16 @@ function populate(){
 }
 populate();synth?.addEventListener('voiceschanged',populate)
 function clean(){
+ buffering=false;prepLabel()
  if(node){node.onended=null;node.stop();node=null}
  checking=false;preview.textContent='▶ Preview';feedback.textContent=''
 }
 function halt(){let was=paused||active;stop();if(was){paused=true;listen.textContent='▶ Resume'}}
 $('choose').onclick=()=>{halt();populate();panel.showModal()}
 $('done').onclick=()=>panel.close()
-panel.onclose=()=>{if(checking)halt()}
+panel.onclose=()=>{if(checking||buffering)halt()}
 pick.onchange=speed.oninput=()=>{
- halt();chosen=pick.value;spent=0;queued=null;detail()
+ halt();chosen=pick.value;spent=0;detail()
  try{localStorage.setItem('heart.narrator',chosen);localStorage.setItem('heart.speed',speed.value)}catch{}
 }
 function prepare(){
@@ -95,13 +97,13 @@ function prepare(){
  ctx??=new AudioContext()
  if(ctx.state!=='running')ctx.resume().catch(()=>{})
 }
-let seq=0,cache=null
+let seq=0
 const jobs=new Map()
 function generate(text,voice,rate){
  if(!model){
   const code=`let engine,chain=Promise.resolve(),latest=0
-  onmessage=({data:{id,text,voice,rate,epoch}})=>{
-   latest=epoch
+  onmessage=({data:{id,text,voice,rate,epoch,cancel}})=>{
+   latest=epoch;if(cancel)return
    chain=chain.then(async()=>{
     try{
      if(epoch!==latest){postMessage({id});return}
@@ -123,23 +125,131 @@ function generate(text,voice,rate){
  const id=++seq
  return new Promise(resolve=>{jobs.set(id,resolve);model.postMessage({id,text,voice,rate,epoch:run})})
 }
-async function playAI(text,id,end,next){
- const status=checking?feedback:state,voice=chosen.slice(3),rate=+speed.value
+const recent=new Map(),pending=new Map(),cap=160*1024*1024
+let disk,buffering=false,look=0
+function request(req){return new Promise((ok,fail)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error)})}
+function database(){
+ if(!disk)disk=new Promise((ok,fail)=>{
+  const open=indexedDB.open('heart-narration-v1',1)
+  open.onupgradeneeded=()=>{
+   let db=open.result
+   db.createObjectStore('sound')
+   db.createObjectStore('sizes').createIndex('age','time')
+  }
+  open.onsuccess=()=>ok(open.result);open.onerror=open.onblocked=()=>fail(Error())
+ })
+ return disk
+}
+async function storeClip(key,data){
+ const db=await database(),pcm=Int16Array.from(data.audio,x=>Math.round(Math.min(1,Math.max(-1,x))*32767))
+ const tx=db.transaction(['sound','sizes'],'readwrite'),sizes=tx.objectStore('sizes'),clips=tx.objectStore('sound')
+ const finish=new Promise(resolve=>{tx.oncomplete=()=>resolve(true);tx.onabort=()=>resolve(false)})
+ const total=sizes.get('total')
+ total.onsuccess=()=>{
+  const old=sizes.get(key)
+  old.onsuccess=()=>{
+   let used=(total.result||0)-(old.result?.bytes||0)+pcm.byteLength
+   const write=()=>{
+    sizes.put(used,'total');sizes.put({time:Date.now(),bytes:pcm.byteLength},key)
+    clips.put({pcm,rate:data.sampling_rate},key)
+   }
+   if(used<=cap){write();return}
+   const cursor=sizes.index('age').openCursor()
+   cursor.onsuccess=()=>{
+    const c=cursor.result
+    if(!c||used<=cap){write();return}
+    if(c.primaryKey!==key){used-=c.value.bytes;clips.delete(c.primaryKey);c.delete()}
+    c.continue()
+   }
+  }
+ }
+ return finish
+}
+async function loadClip(key){
+ const db=await database()
+ const clip=await request(db.transaction('sound').objectStore('sound').get(key))
+ if(clip)return {audio:Float32Array.from(clip.pcm,x=>x/32767),sampling_rate:clip.rate}
+}
+function remember(key,data){
+ recent.delete(key);recent.set(key,data)
+ while(recent.size>18)recent.delete(recent.keys().next().value)
+ return data
+}
+function clip(text,id){
+ const voice=chosen.slice(3),rate=+speed.value,key=JSON.stringify(['kokoro1-q8',voice,rate,text])
+ if(recent.has(key))return Promise.resolve(remember(key,recent.get(key)))
+ const tag=id+':'+key
+ if(pending.has(tag))return pending.get(tag)
+ const task=(async()=>{
+  const hit=await loadClip(key).catch(()=>null)
+  if(hit)return remember(key,hit)
+  if(id!==run)return null
+  const data=await generate(text,voice,rate)
+  if(!data)return null
+  remember(key,data)
+  data.saved=storeClip(key,data).catch(()=>false)
+  return data
+ })().finally(()=>pending.delete(tag))
+ pending.set(tag,task)
+ return task
+}
+function chunks(n){return book.read[n].match(/.{1,105}(?:\s+|$)|\S+/g)||[]}
+function* ahead(page,index,limit=last){
+ for(let i=page;i<limit;i++)yield* chunks(i).slice(i===page?index:0)
+}
+async function fill(id){
+ const ticket=++look
+ let count=0
+ for(const text of ahead(p,part+1)){
+  if(id!==run||ticket!==look||++count>12)return
+  if(!await clip(text,id).catch(()=>null))return
+ }
+}
+function chapterRange(){
+ let starts=Object.keys(book.toc).map(Number).filter(i=>/^Chapter |^Epilogue/.test(book.toc[i]))
+ let start=starts.filter(i=>i<=(p===last?0:p)).pop()||1
+ return [start,starts.find(i=>i>(start===1?starts[0]:start))||last]
+}
+function prepLabel(){
+ if(!book||!neural())return
+ const [a]=chapterRange()
+ $('batch').textContent=buffering?'Cancel preparation':'Prepare '+(a===1?'opening + Chapter 1':book.toc[a].split(' — ')[0])
+}
+$('batch').onclick=async()=>{
+ if(buffering){halt();feedback.textContent='Stopped. Finished audio stays cached.';return}
+ halt()
+ const id=++run,[a,b]=chapterRange(),list=[...ahead(a,0,b)]
+ buffering=true;prepLabel()
+ let done=0
  try{
-  status.textContent=model?'Preparing voice…':'Loading Kokoro · first download may take a minute…'
-  const key=JSON.stringify([text,voice,rate]);const job=cache?.key===key?cache.data:queued?.text===text&&queued.voice===voice&&queued.rate===rate?queued.job:generate(text,voice,rate)
-  queued=null
-  const data=await job
+  for(const text of list){
+   feedback.textContent='Keep this tab open · '+done+' of '+list.length+' passages ready'
+   const data=await clip(text,id)
+   if(id!==run)return
+   if(!data||data.saved&&!await data.saved)throw Error()
+   if(id!==run)return
+   done++
+  }
+  feedback.textContent='Ready. Tap Done, then Listen to continue from your page.'
+ }catch{if(id===run)feedback.textContent='Could not finish. Check your connection and storage, or try a browser voice.'}
+ finally{if(id===run){buffering=false;prepLabel()}}
+}
+async function playAI(text,id,end){
+ const status=checking?feedback:state
+ const timer=setTimeout(()=>{if(id===run)status.textContent=model?'Buffering audio…':'Loading narrator…'},650)
+ try{
+  const data=await clip(text,id)
   if(id!==run)return
   if(!data||ctx.state!=='running')throw Error()
-  if(!checking)cache={key,data};let buf=ctx.createBuffer(1,data.audio.length,data.sampling_rate)
+  let buf=ctx.createBuffer(1,data.audio.length,data.sampling_rate)
   buf.copyToChannel(data.audio,0)
   node=ctx.createBufferSource();node.buffer=buf;node.connect(ctx.destination)
   node.onended=()=>{if(id===run){node=null;spent=0;end()}}
   let start=checking?0:Math.min(spent,buf.duration)
   began=ctx.currentTime-start;node.start(0,start);status.textContent=''
-  if(next)queued={text:next,voice,rate,job:generate(next,voice,rate).catch(()=>null)}
+  if(!checking)fill(id)
  }catch(e){if(id===run){halt();status.textContent='Kokoro could not play. Check your connection or choose a browser voice.'}}
+ finally{clearTimeout(timer)}
 }
 function configure(u){let v=device.get(chosen);if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=+speed.value}
 preview.onclick=()=>{
@@ -153,13 +263,13 @@ preview.onclick=()=>{
  utter.onerror=()=>{if(run===id){finish();feedback.textContent='Try another voice.'}}
  synth.speak(utter)
 }
-function stop(){run++;if(active&&node)spent=ctx.currentTime-began;if(active||checking)synth?.cancel();clean();active=paused=false;listen.textContent='▶ Listen';state.textContent=''}
+function stop(){run++;if(model)model.postMessage({cancel:true,epoch:run});if(active&&node)spent=ctx.currentTime-began;if(active||checking)synth?.cancel();clean();active=paused=false;listen.textContent='▶ Listen';state.textContent=''}
 function speak(id){
  if(id!==run||!active)return
- const pieces=book.read[p].match(/.{1,105}(?:\s+|$)|\S+/g)||[]
+ const pieces=chunks(p)
  if(part>=pieces.length){if(p>=last-1){show(last);return}show(p+1,true);speak(id);return}
  if(neural()){
-  playAI(pieces[part].slice(offset),id,()=>{offset=0;part++;speak(id)},pieces[part+1]);return
+  playAI(pieces[part].slice(offset),id,()=>{offset=0;part++;speak(id)});return
  }
  utter=new SpeechSynthesisUtterance(pieces[part].slice(offset));const base=offset
  utter.onboundary=e=>{if(id===run&&e.name==='word'&&e.charIndex+base<pieces[part].length)offset=base+e.charIndex}
