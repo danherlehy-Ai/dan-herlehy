@@ -3,9 +3,27 @@
 *{box-sizing:border-box}body{margin:0;background:#0c252d;color:#faf2da;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;font:16px Georgia,serif}header,footer,nav{display:flex;align-items:center;justify-content:center;gap:10px}header,footer{padding:10px 3vw;flex-wrap:wrap}header{border-bottom:1px solid #bb975d66}h1{font:italic 22px Georgia;margin:0 auto 0 0}small{color:#e2be80;font:12px system-ui;letter-spacing:1px;white-space:nowrap}button,select,input,a{font:500 15px system-ui;color:inherit;background:#163944;border:1px solid #79919188;border-radius:7px;padding:0 12px;height:42px;cursor:pointer;touch-action:manipulation}a{display:grid;place-items:center;text-decoration:none}button:hover,a:hover{background:#285363}button:disabled{opacity:.4}#listen{background:#efcf94;color:#102b34}select{max-width:24vw}main{min-height:0;overflow:auto;background:radial-gradient(ellipse at center,#446169,#132e36 83%);padding:14px;perspective:1800px;position:relative;display:flex}#leaf{margin:auto;position:relative;flex:none;box-shadow:2px 2px #c7b79b,4px 4px #8b816d,0 14px 36px #051219aa;background:#fffaf0;color:#282219}img{width:100%;display:block;cursor:pointer}article{padding:1.4em;white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}#pg{width:58px;text-align:center;padding:0}#bar{width:min(23vw,370px);accent-color:#efcf94;padding:0}#state{position:fixed;bottom:84px;background:#092530;color:white;left:50%;transform:translateX(-50%);z-index:2}#state:not(:empty){padding:10px}#minus,#plus,#prev,#next{font-size:23px;min-width:42px}#fit{min-width:65px}footer{border-top:1px solid #bb975d66}nav{gap:5px}[hidden]{display:none!important}
 @media(max-width:850px){h1{width:100%;text-align:center;font-size:18px}header,footer{gap:6px;padding:6px}button,select,input,a{font-size:14px;padding:0 8px}select{max-width:32vw}#bar{display:none}main{padding:7px}article{padding:1em}footer nav{gap:3px}#pg{width:48px}#fit{min-width:54px}#minus,#plus,#prev,#next{min-width:38px}small{font-size:11px}}
 </style>
-<header><h1>The Last Gift of Heart Island <small>Dan Herlehy</small></h1><select id="toc" aria-label="Contents"></select><button id="mode">Text</button><button id="listen">▶ Listen</button><a href="book.pdf" target="_blank" rel="noopener">PDF</a></header>
+<header><h1>The Last Gift of Heart Island <small>Dan Herlehy</small></h1><select id="toc" aria-label="Contents"></select><button id="mode">Text</button><button id="choose">Voices</button><button id="listen">▶ Listen</button><a href="book.pdf" target="_blank" rel="noopener">PDF</a></header>
 <main id="desk"><div id="leaf"><img id="page" src="0.webp" alt="Front cover"><article hidden id="story"></article></div></main>
 <footer><nav><button id="prev" aria-label="Previous page">‹</button><input id="pg" inputmode="numeric" aria-label="Printed page number"><span id="total"></span><button id="next" aria-label="Next page">›</button></nav><input type="range" min="0" id="bar" aria-label="Book position"><nav><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></nav></footer><div role="status" id="state"></div>
+<dialog id="voices" aria-labelledby="voiceTitle">
+<h2 id="voiceTitle">Choose a narrator</h2>
+<label for="speaker">Voice</label>
+<select id="speaker"></select>
+<p id="hint"></p>
+<label for="speed">Reading speed <output id="rate"></output></label>
+<input type="range" id="speed" min="0.7" max="1.5" step="0.05" value="1">
+<p id="feedback" role="status"></p>
+<nav><button id="preview">▶ Preview</button><button id="done">Done</button></nav>
+</dialog>
+<style>
+dialog{background:#102f38;color:#fff5db;border:1px solid #b49761;border-radius:14px;width:min(410px,94vw);padding:22px;box-shadow:0 20px 80px #0008}
+dialog::backdrop{background:#031518bc}dialog h2{font-weight:normal;margin:0 0 22px;color:#efcf94}
+dialog select,dialog input{display:block;width:100%;max-width:none;margin-top:7px;accent-color:#efcf94}
+dialog p{font:14px/1.5 system-ui;color:#ccddde}#rate{float:right}dialog button{flex:1}#done{background:#efcf94;color:#102b34}
+#feedback{color:#efcf94}#state{width:max-content;max-width:92vw;text-align:center;border-radius:6px}
+@media(max-width:480px){header{gap:4px}header button,header a,header select{padding:0 6px;font-size:13px}#toc{max-width:26vw}}
+</style>
 <script>
 const $=id=>document.getElementById(id), desk=$('desk'),leaf=$('leaf'),page=$('page'),story=$('story'),toc=$('toc'),pg=$('pg'),bar=$('bar'),listen=$('listen'),state=$('state'),synth=window.speechSynthesis
 let p=0,z=1,plain=false,last,book,run=0,active=false,paused=false,part=0,offset=0,utter
@@ -16,7 +34,7 @@ function size(){
 }
 function show(n,auto=false,refresh=false){
  if(!book)return
- if(!auto&&!refresh)stop()
+ if(!auto&&!refresh){stop();queued=null;spent=0}
  let old=p;p=Math.max(0,Math.min(last,n));if(!refresh)part=offset=0
  pg.value=p===0?'Front':p===last?'Back':p;bar.value=p
  $('prev').disabled=!p;$('next').disabled=p===last
@@ -30,23 +48,132 @@ function show(n,auto=false,refresh=false){
  if(p<last)new Image().src=(p+1)+'.webp'
  try{localStorage.setItem(location.pathname,p)}catch{}
 }
-function stop(){run++;if(active)synth.cancel();active=paused=false;listen.textContent='▶ Listen';state.textContent=''}
+const panel=$('voices'),pick=$('speaker'),speed=$('speed'),feedback=$('feedback'),preview=$('preview')
+const packs={af:'Heart Alloy Aoede Bella Jessica Kore Nicole Nova River Sarah Sky',am:'Adam Echo Eric Fenrir Liam Michael Onyx Puck Santa',bf:'Alice Emma Isabella Lily',bm:'Daniel Fable George Lewis'}
+let chosen='',device=new Map(),model,ctx,node=null,checking=false,queued=null,spent=0,began=0
+try{chosen=localStorage.getItem('heart.narrator')||'';speed.value=localStorage.getItem('heart.speed')||1}catch{}
+function neural(){return chosen.startsWith('ai:')}
+function detail(){
+ $('rate').textContent=Number(speed.value)+'×'
+ $('hint').textContent=neural()?'Kokoro runs on this device. First use downloads about 120 MB over the internet. Wi-Fi recommended. Slower devices may pause between phrases.':'Your browser supplies these voices. Some require internet access. The book stays in English.'
+}
+function populate(){
+ device.clear();pick.replaceChildren(new Option('Automatic · English',''))
+ const group=name=>{let g=document.createElement('optgroup');g.label=name;pick.append(g);return g}
+ for(let [key,list] of Object.entries(packs)){
+  let g=group('Kokoro · '+(key[0]==='a'?'American':'British')+' · '+(key[1]==='f'?'Female':'Male'))
+  for(let name of list.split(' '))g.append(new Option(name+' · '+(key[0]==='a'?'US':'UK')+' · Kokoro','ai:'+key+'_'+name.toLowerCase()))
+ }
+ let all=(synth?.getVoices()||[]).slice().sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name))
+ for(let en of [true,false]){
+  let vs=all.filter(v=>/^en\b/i.test(v.lang)===en)
+  if(!vs.length)continue
+  let g=group((en?'Browser · English':'Browser · Other languages')+' ('+vs.length+')')
+  for(let v of vs){
+   let key='sys:'+JSON.stringify([v.voiceURI,v.name,v.lang,v.localService])
+   device.set(key,v);g.append(new Option(v.name+' · '+v.lang+(v.localService?'':' · online'),key))
+  }
+ }
+ pick.value=chosen;if(pick.selectedIndex<0)pick.value=''
+ detail()
+}
+populate();synth?.addEventListener('voiceschanged',populate)
+function clean(){
+ if(node){node.onended=null;node.stop();node=null}
+ checking=false;preview.textContent='▶ Preview';feedback.textContent=''
+}
+function halt(){let was=paused||active;stop();if(was){paused=true;listen.textContent='▶ Resume'}}
+$('choose').onclick=()=>{halt();populate();panel.showModal()}
+$('done').onclick=()=>panel.close()
+panel.onclose=()=>{if(checking)halt()}
+pick.onchange=speed.oninput=()=>{
+ halt();chosen=pick.value;spent=0;queued=null;detail()
+ try{localStorage.setItem('heart.narrator',chosen);localStorage.setItem('heart.speed',speed.value)}catch{}
+}
+function prepare(){
+ if(!neural())return
+ ctx??=new AudioContext()
+ if(ctx.state!=='running')ctx.resume().catch(()=>{})
+}
+let seq=0,cache=null
+const jobs=new Map()
+function generate(text,voice,rate){
+ if(!model){
+  const code=`let engine,chain=Promise.resolve(),latest=0
+  onmessage=({data:{id,text,voice,rate,epoch}})=>{
+   latest=epoch
+   chain=chain.then(async()=>{
+    try{
+     if(epoch!==latest){postMessage({id});return}
+     if(!engine){
+      const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
+      engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})
+     }
+     if(epoch!==latest){postMessage({id});return}
+     const {audio,sampling_rate}=await engine.generate(text,{voice,speed:rate})
+     postMessage({id,audio,sampling_rate},[audio.buffer])
+    }catch(e){postMessage({id,error:String(e)})}
+   })
+  }`
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  model=new Worker(url,{type:'module'});URL.revokeObjectURL(url)
+  model.onmessage=({data})=>{const done=jobs.get(data.id);jobs.delete(data.id);if(data.error)console.warn(data.error);done?.(data.audio?data:null)}
+  model.onerror=()=>{model.terminate();model=null;for(const done of jobs.values())done(null);jobs.clear()}
+ }
+ const id=++seq
+ return new Promise(resolve=>{jobs.set(id,resolve);model.postMessage({id,text,voice,rate,epoch:run})})
+}
+async function playAI(text,id,end,next){
+ const status=checking?feedback:state,voice=chosen.slice(3),rate=+speed.value
+ try{
+  status.textContent=model?'Preparing voice…':'Loading Kokoro · first download may take a minute…'
+  const key=JSON.stringify([text,voice,rate]);const job=cache?.key===key?cache.data:queued?.text===text&&queued.voice===voice&&queued.rate===rate?queued.job:generate(text,voice,rate)
+  queued=null
+  const data=await job
+  if(id!==run)return
+  if(!data||ctx.state!=='running')throw Error()
+  if(!checking)cache={key,data};let buf=ctx.createBuffer(1,data.audio.length,data.sampling_rate)
+  buf.copyToChannel(data.audio,0)
+  node=ctx.createBufferSource();node.buffer=buf;node.connect(ctx.destination)
+  node.onended=()=>{if(id===run){node=null;spent=0;end()}}
+  let start=checking?0:Math.min(spent,buf.duration)
+  began=ctx.currentTime-start;node.start(0,start);status.textContent=''
+  if(next)queued={text:next,voice,rate,job:generate(next,voice,rate).catch(()=>null)}
+ }catch(e){if(id===run){halt();status.textContent='Kokoro could not play. Check your connection or choose a browser voice.'}}
+}
+function configure(u){let v=device.get(chosen);if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=+speed.value}
+preview.onclick=()=>{
+ if(checking){halt();return}
+ halt();let id=++run;checking=true;preview.textContent='■ Stop'
+ const sample='The Last Gift of Heart Island. A family mystery.'
+ const finish=()=>{if(id===run)clean()}
+ if(neural()){try{prepare();playAI(sample,id,finish)}catch{finish();feedback.textContent='Audio unavailable.'}return}
+ if(!synth){finish();feedback.textContent='Choose a Kokoro voice.';return}
+ utter=new SpeechSynthesisUtterance(sample);configure(utter);utter.onend=finish
+ utter.onerror=()=>{if(run===id){finish();feedback.textContent='Try another voice.'}}
+ synth.speak(utter)
+}
+function stop(){run++;if(active&&node)spent=ctx.currentTime-began;if(active||checking)synth?.cancel();clean();active=paused=false;listen.textContent='▶ Listen';state.textContent=''}
 function speak(id){
  if(id!==run||!active)return
  const pieces=book.read[p].match(/.{1,105}(?:\s+|$)|\S+/g)||[]
  if(part>=pieces.length){if(p>=last-1){show(last);return}show(p+1,true);speak(id);return}
+ if(neural()){
+  playAI(pieces[part].slice(offset),id,()=>{offset=0;part++;speak(id)},pieces[part+1]);return
+ }
  utter=new SpeechSynthesisUtterance(pieces[part].slice(offset));const base=offset
  utter.onboundary=e=>{if(id===run&&e.name==='word'&&e.charIndex+base<pieces[part].length)offset=base+e.charIndex}
- utter.lang='en-US'
+ configure(utter)
  utter.onend=()=>{if(run===id){offset=0;part++;speak(id)}}
  utter.onerror=()=>{if(run===id){stop();state.textContent='Voice unavailable. Check your device’s speech settings.'}}
  synth.speak(utter)
 }
 listen.onclick=()=>{
  if(!book)return
- if(!synth){state.textContent='Open in a browser with speech support.';return}
+ if(!neural()&&!synth){state.textContent='Choose a Kokoro voice under Voices.';return}
  if(active){stop();paused=true;listen.textContent='▶ Resume';return}
  if(p===last||!p)show(1)
+ try{prepare()}catch{state.textContent='Choose a browser voice under Voices.';return}
  active=true;paused=false;listen.textContent='Ⅱ Pause';speak(++run)
 }
 $('mode').onclick=()=>{plain=!plain;z=1;if(plain&&!p)show(1);else show(p,true,true)}
