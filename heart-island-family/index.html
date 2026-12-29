@@ -3,7 +3,23 @@
 *{box-sizing:border-box}body{margin:0;background:#0c252d;color:#faf2da;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;font:16px Georgia,serif}header,footer,nav{display:flex;align-items:center;justify-content:center;gap:10px}header,footer{padding:10px 3vw;flex-wrap:wrap}header{border-bottom:1px solid #bb975d66}h1{font:italic 22px Georgia;margin:0 auto 0 0}small{color:#e2be80;font:12px system-ui;letter-spacing:1px;white-space:nowrap}button,select,input,a{font:500 15px system-ui;color:inherit;background:#163944;border:1px solid #79919188;border-radius:7px;padding:0 12px;height:42px;cursor:pointer;touch-action:manipulation}a{display:grid;place-items:center;text-decoration:none}button:hover,a:hover{background:#285363}button:disabled{opacity:.4}#listen{background:#efcf94;color:#102b34}select{max-width:24vw}main{min-height:0;overflow:auto;background:radial-gradient(ellipse at center,#446169,#132e36 83%);padding:14px;perspective:1800px;position:relative;display:flex}#leaf{margin:auto;position:relative;flex:none;box-shadow:2px 2px #c7b79b,4px 4px #8b816d,0 14px 36px #051219aa;background:#fffaf0;color:#282219}img{width:100%;display:block;cursor:pointer}article{padding:1.4em;white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}#pg{width:58px;text-align:center;padding:0}#bar{width:min(23vw,370px);accent-color:#efcf94;padding:0}#state{position:fixed;bottom:84px;background:#092530;color:white;left:50%;transform:translateX(-50%);z-index:2}#state:not(:empty){padding:10px}#minus,#plus,#prev,#next{font-size:23px;min-width:42px}#fit{min-width:65px}footer{border-top:1px solid #bb975d66}nav{gap:5px}[hidden]{display:none!important}
 @media(max-width:850px){h1{width:100%;text-align:center;font-size:18px}header,footer{gap:6px;padding:6px}button,select,input,a{font-size:14px;padding:0 8px}select{max-width:32vw}#bar{display:none}main{padding:7px}article{padding:1em}footer nav{gap:3px}#pg{width:48px}#fit{min-width:54px}#minus,#plus,#prev,#next{min-width:38px}small{font-size:11px}}
 </style>
-<header><h1>The Last Gift of Heart Island <small>Dan Herlehy</small></h1><select id="toc" aria-label="Contents"></select><button id="mode">Text</button><button id="choose">Voices</button><button id="listen">▶ Listen</button><a href="book.pdf" target="_blank" rel="noopener">PDF</a></header>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c252d">
+<style>
+#offline{font-size:13px;height:34px;color:#efcf94;padding:0 9px}#savePanel progress{width:100%;accent-color:#efcf94}
+#savePanel a{display:inline-flex}#savePanel button{padding:0 9px}#save{background:#efcf94;color:#102b34}
+@media(max-width:850px){header h1{width:calc(100% - 95px);font-size:16px;text-align:left}header h1 small{display:block}}
+</style>
+<dialog id="savePanel" aria-labelledby="saveTitle">
+<h2 id="saveTitle">Take Heart Island offline</h2>
+<p>Family edition · Dan Herlehy</p>
+<p>Save all 284 pages, the PDF and six hours of Heart narration in this browser. Allow about 250 MB. Wi-Fi recommended.</p>
+<progress id="meter" value="0" max="1"></progress>
+<p id="report" role="status">Keep this tab open until it says Ready offline.</p>
+<nav><button id="save">Download book</button><button id="dismiss">Close</button></nav>
+<p>Use Chrome on Android. Add this page to your home screen and open it once before going offline. Choose Heart for offline listening. Other voices may need internet.</p>
+<a download="Heart-Island-Family.pdf" href="book.pdf">PDF only · 29 MB</a>
+</dialog>
+<header><h1>The Last Gift of Heart Island <small>Dan Herlehy</small></h1><button id="offline">↓ Offline</button><select id="toc" aria-label="Contents"></select><button id="mode">Text</button><button id="choose">Voices</button><button id="listen">▶ Listen</button><a href="book.pdf" target="_blank" rel="noopener">PDF</a></header>
 <main id="desk"><div id="leaf"><img id="page" src="0.webp" alt="Front cover"><article hidden id="story"></article></div></main>
 <footer><nav><button id="prev" aria-label="Previous page">‹</button><input id="pg" inputmode="numeric" aria-label="Printed page number"><span id="total"></span><button id="next" aria-label="Next page">›</button></nav><input type="range" min="0" id="bar" aria-label="Book position"><nav><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></nav></footer><div role="status" id="state"></div>
 <dialog id="notice" aria-labelledby="noteTitle"><h2 id="noteTitle">Other voices may take longer</h2><p>Heart is prerecorded. All other voices generate speech in real time, so you may hear pauses while they catch up.</p><form method="dialog"><button autofocus>Got it</button></form></dialog>
@@ -94,6 +110,14 @@ function playHeart(id,sample=false){
 
 let chosen=heart,device=new Map(),model,ctx,node=null,checking=false,spent=0,began=0
 try{chosen=localStorage.getItem('heart.narrator.v2')??heart;speed.value=localStorage.getItem('heart.speed')||1}catch{}
+function useOfflineHeart(){
+ if(!navigator.onLine){
+  if(!fast()){halt();chosen=heart;part=offset=heartTime=spent=0;playingPage=-1}
+  populate()
+ }
+}
+window.addEventListener('offline',useOfflineHeart)
+window.addEventListener('online',()=>{pick.disabled=false;populate()})
 function neural(){return chosen.startsWith('ai:')}
 function detail(){
  $('batch').hidden=fast()||!neural();prepLabel()
@@ -101,6 +125,7 @@ function detail(){
  $('hint').textContent=fast()?'Heart is prerecorded. Play right away at any speed.':neural()?'Kokoro downloads about 120 MB on first use. Prepare ahead for smoother playback at this voice and speed. Up to 160 MB of audio stays in this browser. For immediate playback, choose a browser voice.':'Your browser supplies these voices. Some require internet access. The book stays in English.'
 }
 function populate(){
+ pick.disabled=!navigator.onLine
  device.clear();pick.replaceChildren(new Option('Heart · US · Kokoro · Default',heart),new Option('Automatic · English',''))
  const group=name=>{let g=document.createElement('optgroup');g.label=name;pick.append(g);return g}
  for(let [key,list] of Object.entries(packs)){
@@ -120,6 +145,7 @@ function populate(){
  pick.value=chosen;if(pick.selectedIndex<0)pick.value=''
  detail()
 }
+if(!navigator.onLine)chosen=heart
 populate();synth?.addEventListener('voiceschanged',populate)
 function clean(){
  silence()
@@ -357,4 +383,69 @@ Promise.resolve({"toc": {"0": "Front cover", "1": "Title page", "2": "Copyright"
  let saved=0;try{saved=Number(localStorage.getItem(location.pathname))||0}catch{}
  show(saved)
 }).catch(()=>state.textContent='Reader could not load. Open the PDF above.')
+const savePanel=$('savePanel'),save=$('save'),report=$('report'),meter=$('meter'),offline=$('offline')
+const assets=[["index.html",0],["0.webp",380892],["1.webp",222566],["10.webp",201740],["100.webp",258298],["101.webp",242616],["102.webp",232594],["103.webp",210752],["104.webp",188704],["105.webp",127958],["106.webp",336232],["107.webp",182888],["108.webp",199254],["109.webp",53080],["11.webp",132234],["110.webp",306860],["111.webp",247858],["112.webp",225400],["113.webp",211372],["114.webp",219018],["115.webp",214452],["116.webp",210140],["117.webp",153224],["118.webp",342722],["119.webp",218672],["12.webp",327696],["120.webp",212476],["121.webp",196268],["122.webp",45278],["123.webp",325162],["124.webp",216932],["125.webp",219014],["126.webp",189440],["127.webp",223206],["128.webp",219110],["129.webp",368778],["13.webp",244388],["130.webp",208696],["131.webp",249016],["132.webp",201346],["133.webp",204712],["134.webp",206368],["135.webp",87252],["136.webp",360202],["137.webp",195038],["138.webp",226262],["139.webp",228302],["14.webp",195068],["140.webp",65798],["141.webp",343996],["142.webp",213608],["143.webp",254450],["144.webp",202690],["145.webp",358438],["146.webp",196840],["147.webp",198942],["148.webp",228186],["149.webp",191478],["15.webp",226940],["150.webp",195704],["151.webp",74208],["152.webp",341356],["153.webp",234220],["154.webp",243012],["155.webp",228022],["156.webp",241772],["157.webp",231224],["158.webp",197774],["159.webp",352180],["16.webp",201046],["160.webp",256118],["161.webp",214884],["162.webp",220044],["163.webp",254446],["164.webp",221824],["165.webp",71900],["166.webp",360106],["167.webp",239406],["168.webp",253804],["169.webp",260012],["17.webp",221918],["170.webp",252166],["171.webp",225148],["172.webp",211588],["173.webp",247314],["174.webp",113552],["175.webp",326816],["176.webp",245032],["177.webp",246180],["178.webp",232032],["179.webp",143992],["18.webp",181078],["180.webp",348974],["181.webp",244114],["182.webp",240158],["183.webp",247846],["184.webp",247384],["185.webp",230704],["186.webp",211140],["187.webp",163366],["188.webp",337144],["189.webp",243746],["19.webp",359322],["190.webp",237104],["191.webp",230370],["192.webp",255970],["193.webp",231922],["194.webp",57718],["195.webp",332050],["196.webp",241078],["197.webp",230012],["198.webp",230776],["199.webp",185712],["2.webp",13940],["20.webp",205038],["200.webp",217854],["201.webp",90368],["202.webp",343932],["203.webp",240618],["204.webp",205400],["205.webp",204896],["206.webp",199970],["207.webp",76846],["208.webp",317264],["209.webp",231212],["21.webp",211278],["210.webp",222008],["211.webp",221818],["212.webp",251516],["213.webp",79540],["214.webp",334298],["215.webp",238254],["216.webp",240342],["217.webp",212704],["218.webp",211618],["219.webp",184892],["22.webp",216160],["220.webp",298310],["221.webp",214078],["222.webp",213260],["223.webp",212872],["224.webp",230806],["225.webp",224990],["226.webp",237542],["227.webp",184684],["228.webp",352436],["229.webp",237912],["23.webp",135178],["230.webp",213102],["231.webp",222852],["232.webp",211580],["233.webp",199234],["234.webp",144266],["235.webp",307566],["236.webp",223314],["237.webp",232508],["238.webp",205010],["239.webp",78476],["24.webp",304782],["240.webp",336186],["241.webp",242150],["242.webp",228250],["243.webp",216950],["244.webp",156624],["245.webp",340922],["246.webp",242722],["247.webp",210332],["248.webp",206896],["249.webp",242552],["25.webp",221092],["250.webp",248746],["251.webp",219694],["252.webp",260802],["253.webp",203540],["254.webp",121234],["255.webp",293798],["256.webp",224576],["257.webp",248582],["258.webp",233962],["259.webp",214440],["26.webp",210140],["260.webp",211046],["261.webp",204808],["262.webp",190838],["263.webp",312728],["264.webp",252124],["265.webp",254122],["266.webp",231980],["267.webp",209010],["268.webp",245126],["269.webp",247782],["27.webp",224068],["270.webp",253832],["271.webp",217532],["272.webp",344544],["273.webp",236140],["274.webp",221150],["275.webp",219736],["276.webp",256974],["277.webp",217788],["278.webp",222954],["279.webp",209024],["28.webp",190548],["280.webp",317436],["281.webp",240618],["282.webp",195654],["283.webp",437680],["29.webp",349300],["3.webp",185326],["30.webp",219114],["31.webp",247722],["32.webp",232034],["33.webp",245580],["34.webp",214048],["35.webp",329340],["36.webp",226730],["37.webp",237596],["38.webp",221676],["39.webp",212932],["4.webp",45002],["40.webp",362790],["41.webp",209686],["42.webp",217456],["43.webp",242798],["44.webp",229902],["45.webp",165050],["46.webp",337790],["47.webp",264168],["48.webp",241470],["49.webp",221908],["5.webp",355226],["50.webp",235796],["51.webp",229550],["52.webp",234828],["53.webp",230848],["54.webp",148528],["55.webp",372552],["56.webp",251050],["57.webp",244636],["58.webp",232260],["59.webp",221966],["6.webp",246034],["60.webp",237446],["61.webp",205960],["62.webp",332516],["63.webp",247704],["64.webp",206894],["65.webp",236368],["66.webp",158450],["67.webp",341210],["68.webp",214910],["69.webp",240032],["7.webp",236286],["70.webp",232086],["71.webp",196694],["72.webp",218142],["73.webp",207262],["74.webp",188724],["75.webp",377428],["76.webp",232314],["77.webp",223830],["78.webp",230230],["79.webp",243680],["8.webp",226122],["80.webp",211424],["81.webp",217368],["82.webp",350258],["83.webp",234090],["84.webp",195890],["85.webp",220154],["86.webp",217608],["87.webp",217174],["88.webp",375356],["89.webp",237512],["9.webp",270952],["90.webp",225166],["91.webp",230988],["92.webp",234778],["93.webp",107210],["94.webp",353658],["95.webp",227130],["96.webp",186214],["97.webp",241614],["98.webp",378862],["99.webp",272446],["book.pdf",29390535],["heart/0.mp3",25436],["heart/1.mp3",16196],["heart/10.mp3",563876],["heart/100.mp3",803444],["heart/101.mp3",737420],["heart/102.mp3",677108],["heart/103.mp3",497516],["heart/104.mp3",565556],["heart/105.mp3",317084],["heart/106.mp3",259124],["heart/107.mp3",518012],["heart/108.mp3",459044],["heart/109.mp3",60716],["heart/11.mp3",319604],["heart/110.mp3",218468],["heart/111.mp3",721460],["heart/112.mp3",679124],["heart/113.mp3",617132],["heart/114.mp3",637292],["heart/115.mp3",620660],["heart/116.mp3",469796],["heart/117.mp3",407636],["heart/118.mp3",254252],["heart/119.mp3",644516],["heart/12.mp3",243500],["heart/120.mp3",540020],["heart/121.mp3",565220],["heart/122.mp3",42236],["heart/123.mp3",207212],["heart/124.mp3",478364],["heart/125.mp3",630236],["heart/126.mp3",553460],["heart/127.mp3",671564],["heart/128.mp3",649220],["heart/129.mp3",289868],["heart/13.mp3",731036],["heart/130.mp3",615620],["heart/131.mp3",766820],["heart/132.mp3",587564],["heart/133.mp3",576644],["heart/134.mp3",439724],["heart/135.mp3",185372],["heart/136.mp3",339596],["heart/137.mp3",554972],["heart/138.mp3",661820],["heart/139.mp3",526748],["heart/14.mp3",566228],["heart/140.mp3",102380],["heart/141.mp3",230732],["heart/142.mp3",606716],["heart/143.mp3",780428],["heart/144.mp3",580172],["heart/145.mp3",323636],["heart/146.mp3",567404],["heart/147.mp3",602852],["heart/148.mp3",684668],["heart/149.mp3",446780],["heart/15.mp3",693404],["heart/150.mp3",538844],["heart/151.mp3",142196],["heart/152.mp3",318260],["heart/153.mp3",677780],["heart/154.mp3",709700],["heart/155.mp3",648044],["heart/156.mp3",559676],["heart/157.mp3",656444],["heart/158.mp3",549596],["heart/159.mp3",314396],["heart/16.mp3",529604],["heart/160.mp3",708356],["heart/161.mp3",620660],["heart/162.mp3",645524],["heart/163.mp3",754052],["heart/164.mp3",654596],["heart/165.mp3",136820],["heart/166.mp3",302804],["heart/167.mp3",743804],["heart/168.mp3",755060],["heart/169.mp3",793868],["heart/17.mp3",628052],["heart/170.mp3",774044],["heart/171.mp3",671900],["heart/172.mp3",603860],["heart/173.mp3",573620],["heart/174.mp3",280964],["heart/175.mp3",275084],["heart/176.mp3",723980],["heart/177.mp3",713060],["heart/178.mp3",502892],["heart/179.mp3",373868],["heart/18.mp3",494492],["heart/180.mp3",253916],["heart/181.mp3",752876],["heart/182.mp3",719108],["heart/183.mp3",741788],["heart/184.mp3",733220],["heart/185.mp3",678788],["heart/186.mp3",517844],["heart/187.mp3",432164],["heart/188.mp3",294572],["heart/189.mp3",782276],["heart/19.mp3",240812],["heart/190.mp3",693908],["heart/191.mp3",521036],["heart/192.mp3",773036],["heart/193.mp3",699284],["heart/194.mp3",87092],["heart/195.mp3",293564],["heart/196.mp3",713564],["heart/197.mp3",662996],["heart/198.mp3",676772],["heart/199.mp3",405452],["heart/2.mp3",51980],["heart/20.mp3",578324],["heart/200.mp3",624692],["heart/201.mp3",208556],["heart/202.mp3",249212],["heart/203.mp3",738596],["heart/204.mp3",611588],["heart/205.mp3",415700],["heart/206.mp3",551444],["heart/207.mp3",154460],["heart/208.mp3",226196],["heart/209.mp3",669716],["heart/21.mp3",622844],["heart/210.mp3",651236],["heart/211.mp3",535652],["heart/212.mp3",736916],["heart/213.mp3",146396],["heart/214.mp3",292388],["heart/215.mp3",691220],["heart/216.mp3",688196],["heart/217.mp3",607556],["heart/218.mp3",626876],["heart/219.mp3",211076],["heart/22.mp3",630572],["heart/220.mp3",249716],["heart/221.mp3",633092],["heart/222.mp3",611420],["heart/223.mp3",470804],["heart/224.mp3",683660],["heart/225.mp3",662492],["heart/226.mp3",700124],["heart/227.mp3",502556],["heart/228.mp3",213596],["heart/229.mp3",703652],["heart/23.mp3",237788],["heart/230.mp3",605036],["heart/231.mp3",640316],["heart/232.mp3",521036],["heart/233.mp3",579668],["heart/234.mp3",379580],["heart/235.mp3",221156],["heart/236.mp3",656108],["heart/237.mp3",690380],["heart/238.mp3",609068],["heart/24.mp3",250724],["heart/240.mp3",304484],["heart/241.mp3",740444],["heart/242.mp3",704156],["heart/243.mp3",625196],["heart/244.mp3",329180],["heart/245.mp3",218468],["heart/246.mp3",762452],["heart/247.mp3",605876],["heart/248.mp3",600668],["heart/249.mp3",751028],["heart/25.mp3",656444],["heart/250.mp3",748844],["heart/251.mp3",475004],["heart/252.mp3",803612],["heart/253.mp3",587732],["heart/254.mp3",311204],["heart/255.mp3",255764],["heart/256.mp3",639812],["heart/257.mp3",760772],["heart/258.mp3",721964],["heart/259.mp3",641156],["heart/26.mp3",629060],["heart/260.mp3",596132],["heart/261.mp3",476180],["heart/262.mp3",517844],["heart/263.mp3",240980],["heart/264.mp3",779924],["heart/265.mp3",777572],["heart/266.mp3",690212],["heart/267.mp3",594284],["heart/268.mp3",736748],["heart/269.mp3",746156],["heart/27.mp3",680972],["heart/270.mp3",739436],["heart/271.mp3",475508],["heart/272.mp3",285668],["heart/273.mp3",712052],["heart/274.mp3",489788],["heart/275.mp3",634436],["heart/276.mp3",786308],["heart/277.mp3",619988],["heart/278.mp3",637628],["heart/279.mp3",598652],["heart/28.mp3",255764],["heart/280.mp3",251060],["heart/281.mp3",722300],["heart/282.mp3",298604],["heart/29.mp3",241148],["heart/3.mp3",103388],["heart/30.mp3",672236],["heart/31.mp3",762788],["heart/32.mp3",681476],["heart/33.mp3",731372],["heart/34.mp3",466436],["heart/35.mp3",262820],["heart/36.mp3",682316],["heart/37.mp3",708188],["heart/38.mp3",660980],["heart/39.mp3",613436],["heart/40.mp3",262148],["heart/41.mp3",625364],["heart/42.mp3",647708],["heart/43.mp3",725828],["heart/44.mp3",685844],["heart/45.mp3",477020],["heart/46.mp3",304484],["heart/47.mp3",807980],["heart/48.mp3",511796],["heart/49.mp3",672404],["heart/5.mp3",134636],["heart/50.mp3",705332],["heart/51.mp3",701804],["heart/52.mp3",696092],["heart/53.mp3",678956],["heart/54.mp3",387476],["heart/55.mp3",293564],["heart/56.mp3",760772],["heart/57.mp3",731708],["heart/58.mp3",732884],["heart/59.mp3",675596],["heart/6.mp3",735068],["heart/60.mp3",561188],["heart/61.mp3",582860],["heart/62.mp3",237620],["heart/63.mp3",746996],["heart/64.mp3",442412],["heart/65.mp3",738428],["heart/66.mp3",401084],["heart/67.mp3",193772],["heart/68.mp3",614948],["heart/69.mp3",719612],["heart/7.mp3",709532],["heart/70.mp3",706844],["heart/71.mp3",571772],["heart/72.mp3",436868],["heart/73.mp3",589412],["heart/74.mp3",508100],["heart/75.mp3",301460],["heart/76.mp3",683996],["heart/77.mp3",508268],["heart/78.mp3",666356],["heart/79.mp3",729188],["heart/8.mp3",665684],["heart/80.mp3",632084],["heart/81.mp3",606380],["heart/82.mp3",240980],["heart/83.mp3",733724],["heart/84.mp3",556652],["heart/85.mp3",634436],["heart/86.mp3",627380],["heart/87.mp3",503900],["heart/88.mp3",230564],["heart/89.mp3",698108],["heart/9.mp3",584372],["heart/90.mp3",642332],["heart/91.mp3",674756],["heart/92.mp3",674252],["heart/93.mp3",235604],["heart/94.mp3",307676],["heart/95.mp3",684500],["heart/96.mp3",525236],["heart/97.mp3",709700],["heart/98.mp3",297260],["heart/99.mp3",842588],["icon-192.png",11082],["icon-512.png",3824],["manifest.webmanifest",450]]
+const cacheName='heart-family-aa21703-v1'
+let downloading=false,pausedSave=false
+const registration='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js').catch(()=>null):Promise.resolve(null)
+function readyOffline(){
+ offline.textContent='✓ Offline';meter.value=meter.max
+ report.textContent='Ready offline. Open this book in the same browser. Clearing site data removes the download.'
+ save.hidden=true
+}
+async function openSave(){
+ if(!savePanel.open)savePanel.showModal()
+ if(downloading)return
+ try{
+  if(!await registration||!window.caches)throw Error()
+  const existing=await (await caches.open(cacheName)).keys()
+  if(downloading)return
+  meter.max=assets.length;meter.value=existing.length
+  if(existing.length===assets.length){await navigator.serviceWorker.ready;readyOffline()}
+  else if(existing.length){save.textContent='Resume';report.textContent=existing.length+' of '+assets.length+' files saved.'}
+ }catch{save.disabled=true;report.textContent='Open this link in Chrome outside private browsing to save the interactive book.'}
+}
+offline.onclick=openSave
+$('dismiss').onclick=()=>savePanel.close()
+save.onclick=async()=>{
+ if(downloading){pausedSave=true;save.disabled=true;return}
+ downloading=true;pausedSave=false;save.textContent='Pause'
+ let wake,error
+ try{
+  if(!await registration)throw Error('Try opening this link in Chrome.')
+  await navigator.serviceWorker.ready
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  const cache=await caches.open(cacheName)
+  const have=new Set((await cache.keys()).map(req=>req.url))
+  const pending=assets.filter(([path])=>!have.has(new URL(path,location.href).href))
+  let count=assets.length-pending.length
+  function progress(){
+   meter.max=assets.length;meter.value=count
+   offline.textContent=Math.floor(count*100/assets.length)+'%'
+   report.textContent='Saving '+count+' of '+assets.length+' files. Keep this tab open.'
+  }
+  progress()
+  async function worker(){
+   while(pending.length&&!pausedSave&&!error){
+    const [path,bytes]=pending.shift()
+    try{
+     const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(90000)})
+     if(res.status!==200)throw Error(path)
+     const data=await res.blob()
+     if(bytes&&data.size!==bytes)throw Error(path)
+     await cache.put(path,new Response(data,{headers:{'Content-Type':data.type,'Content-Length':String(data.size)}}))
+     count++;progress()
+    }catch(e){error=e}
+   }
+  }
+  await Promise.all([worker(),worker(),worker()])
+  if(error)throw error
+  if(count===assets.length){readyOffline();navigator.storage?.persist?.().catch(()=>{})}
+  else report.textContent='Paused. '+count+' files saved. Tap Resume when ready.'
+ }catch(e){report.textContent=e.name==='QuotaExceededError'?'Free some storage on your phone, then tap Resume.':'Download interrupted. Check your connection and tap Resume.'}
+ finally{downloading=false;save.disabled=false;save.textContent='Resume';wake?.release().catch(()=>{})}
+}
+if(new URLSearchParams(location.search).has('download'))openSave()
+
 </script></html>
+
