@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,noarchive">
+<meta name="theme-color" content="#0c223f">
+<title>College Lacrosse · An Adult Coloring Book</title>
+<meta property="og:image" content="https://danherlehy-ai.github.io/dan-herlehy/college-lacrosse/0.webp">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c223f;color:#fff0d6;font:16px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,nav{display:flex;align-items:center;justify-content:center;gap:10px}
+header,footer{padding:10px max(14px,3vw);justify-content:space-between}
+h1{font:bold 22px Georgia,serif;white-space:nowrap;margin:0}h1:before{content:"";display:inline-block;width:20px;height:12px;border-block:3px solid #ff732a;vertical-align:middle;margin-right:12px;transform:skew(-18deg)}
+button,select,input{font:inherit;color:inherit;background:#162f4c;border:1px solid #526681;border-radius:7px;min-height:40px;text-align:center}
+button,select{cursor:pointer;padding:0 12px}button{font-size:22px;min-width:42px}button:hover:enabled,select:hover{border-color:#ff9957;background:#27486d}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #ff985d;outline-offset:2px}
+select{max-width:45vw;text-align:left}#pg{width:64px}#fit{font-size:15px;min-width:70px}
+#next{background:#ff7b37;color:#071b36;border-color:#ff7b37}
+#bar{accent-color:#ff7b37;flex:1;min-width:42px;margin:0 3vw;cursor:pointer}
+main{overflow:auto;display:flex;background:radial-gradient(ellipse at center,#294667,#06162a);box-shadow:inset 0 2px 10px #0005;overscroll-behavior:contain}
+#leaf{flex:none;position:relative;margin:auto;align-self:flex-start;box-shadow:0 12px 32px #020c1cb3,3px 1px #a8a598,5px 2px #eee5d3;aspect-ratio:17/22}
+img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#leaf:after{content:"";inset:0;position:absolute;background:linear-gradient(90deg,#0002,transparent 2%);pointer-events:none}
+#note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0c223f;padding:16px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){header{flex-direction:column;gap:7px}h1{font-size:18px}select{width:100%;max-width:440px}footer,header{padding:8px}footer{flex-wrap:wrap;gap:4px;padding-bottom:max(9px,env(safe-area-inset-bottom))}nav{gap:4px}button{min-width:36px;padding:0 7px}#pg{width:51px}#fit{min-width:54px;font-size:13px}#bar{order:-1;flex:0 0 100%;margin:0;min-height:25px}#total{font-size:13px}}
+@media(max-height:500px){header{display:none}footer{padding:4px}#bar{display:none}}
+</style></head>
+<body>
+<header><h1>College Lacrosse</h1><select aria-label="Choose a page" id="toc"></select></header>
+<main id="desk" aria-label="Book preview"><div id="leaf"><img id="page" src="0.webp" alt="Front cover" draggable="false"></div></main>
+<footer><nav aria-label="Page controls"><button id="prev" aria-label="Previous page">‹</button><input id="pg" aria-label="Page number" inputmode="numeric"><span id="total">/ 24</span><button id="next" aria-label="Next page">›</button></nav>
+<input type="range" id="bar" min="1" max="24" value="1" aria-label="Book position">
+<nav aria-label="Magnification"><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit page">100%</button><button id="plus" aria-label="Zoom in">+</button></nav></footer>
+<div id="state" class="sr" role="status"></div><button hidden id="note">Page unavailable · Retry</button>
+<script>
+const $=id=>document.getElementById(id),desk=$('desk'),leaf=$('leaf'),page=$('page'),toc=$('toc'),pg=$('pg'),bar=$('bar');
+const titles=['Front cover','Title page','Team colors','Through the tunnel','Opening faceoff','Breaking free','High catch','Low save','Midfield matchup','Fast break','Ground ball in the rain','One on one','Clearing pass','On the sideline','Playoff crowd','Under the grandstand','Overhand pass','Tied at ten','Shot on goal','Champions • 11–10','Fireworks','Trophy lift','Campus party','Back cover'];
+titles.forEach((s,i)=>toc.add(new Option((i+1)+'  ·  '+s,i)));
+let n=0,zoom=1,start,anim;
+function size(){
+ leaf.style.width=Math.floor(Math.min(desk.clientWidth-22,(desk.clientHeight-24)*17/22)*zoom)+'px';
+ $('fit').textContent=Math.round(100*zoom)+'%';$('minus').disabled=zoom<=1;$('plus').disabled=zoom>=3;
+ leaf.style.cursor=zoom===1?'pointer':'auto';
+}
+function go(i,animate=true){
+ const old=n;n=Math.min(23,Math.max(0,i));zoom=1;size();desk.scrollTo(0,0);
+ pg.value=bar.value=n+1;toc.value=n;$('prev').disabled=n===0;$('next').disabled=n===23;
+ page.alt=titles[n];$('state').textContent='Page '+(n+1)+' of 24. '+titles[n];
+ $('note').hidden=true;page.src=n+'.webp';
+ if(animate&&old!==n&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ anim?.cancel();leaf.style.transformOrigin=n>old?'left center':'right center';
+ anim=leaf.animate([{transform:'perspective(1350px) rotateY('+(n>old?'-32':'32')+'deg)',opacity:.58},{transform:'none',opacity:1}],{duration:270,easing:'ease-out'});
+ }
+ for(let j of [n-1,n+1])if(titles[j]){const im=new Image();im.src=j+'.webp'}
+ history.replaceState(null,'','#page-'+(n+1))
+}
+page.onerror=()=>$('note').hidden=false;$('note').onclick=()=>go(n,false);
+$('next').onclick=()=>go(n+1);$('prev').onclick=()=>go(n-1);
+toc.onchange=()=>go(+toc.value);bar.oninput=()=>go(+bar.value-1,false);
+pg.onfocus=()=>pg.select();pg.onchange=()=>go(/^\d+$/.test(pg.value)?+pg.value-1:n);
+pg.onkeydown=e=>{if(e.key==='Enter')pg.blur()};
+function scale(z){zoom=Math.max(1,Math.min(3,z));size();desk.scrollLeft=(desk.scrollWidth-desk.clientWidth)/2}
+$('fit').onclick=()=>scale(1);$('plus').onclick=()=>scale(zoom+.25);$('minus').onclick=()=>scale(zoom-.25);
+window.onkeydown=e=>{if(e.target.matches('select,input')||e.ctrlKey||e.metaKey||e.altKey)return;
+const map={ArrowRight:n+1,PageDown:n+1,ArrowLeft:n-1,PageUp:n-1,Home:0,End:23};if(Object.hasOwn(map,e.key)){e.preventDefault();go(map[e.key])}};
+desk.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+let swipe=0;
+desk.addEventListener('touchend',e=>{if(!start||zoom!==1)return;const t=e.changedTouches[0],dx=t.clientX-start.clientX;
+if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(t.clientY-start.clientY)){swipe=Date.now();go(n+(dx<0?1:-1))}start=null},{passive:true});
+leaf.onclick=e=>{if(zoom===1&&Date.now()-swipe>400)go(n+(e.clientX<innerWidth/2?-1:1))};
+new ResizeObserver(size).observe(desk);
+go((Number(location.hash.match(/^#page-(\d+)$/)?.[1])||1)-1,false);
+</script></body></html>
